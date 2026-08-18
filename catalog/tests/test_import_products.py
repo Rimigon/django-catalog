@@ -115,9 +115,20 @@ class CatalogViewsTests(TestCase):
         dishes = Category.objects.create(name="Посуда")
         # Lower-case names so icontains matches Cyrillic on SQLite test DB;
         # Postgres handles case-insensitive Cyrillic out of the box.
-        Product.objects.create(sku="EL-1", name="наушники", price=100, stock=5, category=electronics)
-        Product.objects.create(sku="EL-2", name="колонка", price=200, stock=0, category=electronics)
-        Product.objects.create(sku="PS-1", name="кружка", price=50, stock=2, category=dishes, description="Термостойкая кружка")
+        Product.objects.create(
+            sku="EL-1", name="наушники", price=100, stock=5, category=electronics
+        )
+        Product.objects.create(
+            sku="EL-2", name="колонка", price=200, stock=0, category=electronics
+        )
+        Product.objects.create(
+            sku="PS-1",
+            name="кружка",
+            price=50,
+            stock=2,
+            category=dishes,
+            description="Термостойкая кружка",
+        )
 
     def test_list_page_renders(self):
         resp = self.client.get("/")

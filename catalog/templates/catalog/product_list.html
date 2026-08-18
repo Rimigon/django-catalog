@@ -1,0 +1,78 @@
+{% extends "catalog/base.html" %}
+{% load catalog_extras %}
+
+{% block title %}Каталог — {{ total }} товаров{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Каталог товаров</h1>
+  <p class="page-head-note">{% if q or category_name or in_stock_only %}Найдено{% else %}Всего позиций{% endif %}: <strong>{{ total }}</strong></p>
+</section>
+
+<form class="filters" method="get">
+  <label class="field field-search">
+    <span class="field-label">Поиск</span>
+    <input type="search" name="q" value="{{ q }}" placeholder="поиск..." autofocus>
+  </label>
+
+  <label class="field">
+    <span class="field-label">Категория</span>
+    <select name="category">
+      <option value="">Все</option>
+      {% for cat in categories %}<option value="{{ cat.name }}"{% if cat.name == category_name %} selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label class="field">
+    <span class="field-label">Сортировка</span>
+    <select name="sort">
+      {% for key, label in sort_labels.items %}<option value="{{ key }}"{% if key == sort %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label class="field field-check">
+    <input type="checkbox" name="in_stock" value="1"{% if in_stock_only %} checked{% endif %}>
+    <span>только в наличии</span>
+  </label>
+
+  <button class="btn" type="submit">Показать</button>
+  {% if q or category_name or in_stock_only or sort != 'name' %}
+    <a class="btn btn-ghost" href="{% url 'catalog:product_list' %}">Сбросить</a>
+  {% endif %}
+</form>
+
+{% if products %}
+  <ul class="product-grid">
+    {% for product in products %}
+      <li class="product-card">
+        <a class="product-card-link" href="{% url 'catalog:product_detail' sku=product.sku %}">
+          <div class="product-card-top">
+            <span class="sku">{{ product.sku }}</span>
+            {% if product.category %}<span class="chip">{{ product.category.name }}</span>{% endif %}
+          </div>
+          <h3 class="product-card-name">{{ product.name }}</h3>
+          <div class="product-card-bottom">
+            <span class="price">{{ product.price|money }}</span>
+            {% if product.stock == 0 %}<span class="stock stock-out">нет в наличии</span>{% elif product.stock <= 3 %}<span class="stock stock-low">осталось {{ product.stock }}</span>{% else %}<span class="stock stock-ok">в наличии</span>{% endif %}
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if products.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Страницы">
+      {% if products.has_previous %}<a class="pagination-prev" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if category_name %}category={{ category_name|urlencode }}&{% endif %}{% if sort != 'name' %}sort={{ sort }}&{% endif %}{% if in_stock_only %}in_stock=1&{% endif %}page={{ products.previous_page_number }}">← назад</a>{% endif %}
+      <span class="pagination-current">{{ products.number }} / {{ products.paginator.num_pages }}</span>
+      {% if products.has_next %}<a class="pagination-next" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if category_name %}category={{ category_name|urlencode }}&{% endif %}{% if sort != 'name' %}sort={{ sort }}&{% endif %}{% if in_stock_only %}in_stock=1&{% endif %}page={{ products.next_page_number }}">дальше →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty">
+    <p>По запросу ничего не нашлось.</p>
+    <a class="btn" href="{% url 'catalog:product_list' %}">Показать весь каталог</a>
+  </div>
+{% endif %}
+{% endblock %}

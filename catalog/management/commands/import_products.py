@@ -31,7 +31,7 @@ from catalog.models import Category, Product
 logger = logging.getLogger(__name__)
 
 REQUIRED_COLUMNS = ("sku", "name", "price")
-OPTIONAL_COLUMNS = ("category", "stock")
+OPTIONAL_COLUMNS = ("category", "stock", "description")
 
 
 class Command(BaseCommand):
@@ -52,8 +52,8 @@ class Command(BaseCommand):
 
         try:
             rows = self._read_rows(path)
-        except FileNotFoundError:
-            raise CommandError(f"Файл не найден: {path}") from None
+        except (FileNotFoundError, PermissionError) as exc:
+            raise CommandError(f"Не удалось открыть файл: {path} ({exc})") from exc
         except csv.Error as exc:
             raise CommandError(f"Ошибка чтения CSV: {exc}") from exc
 
@@ -80,7 +80,9 @@ class Command(BaseCommand):
         # utf-8-sig снимает BOM, который Excel добавляет в UTF-8 CSV.
         with open(path, newline="", encoding="utf-8-sig") as fh:
             reader = csv.DictReader(fh)
-            missing = [c for c in REQUIRED_COLUMNS if c not in (reader.fieldnames or [])]
+            missing = [
+                c for c in REQUIRED_COLUMNS if c not in (reader.fieldnames or [])
+            ]
             if missing:
                 raise CommandError(
                     f"В CSV нет обязательных колонок: {', '.join(missing)}. "
@@ -123,6 +125,7 @@ class Command(BaseCommand):
                     "price": price,
                     "stock": stock,
                     "category": (row.get("category") or "").strip() or None,
+                    "description": (row.get("description") or "").strip(),
                 }
             )
 
@@ -155,10 +158,13 @@ class Command(BaseCommand):
         if not value:
             return 0
         normalized = value.replace(",", ".")
-        if any(c in normalized for c in "."):
-            stock = int(float(normalized))
-        else:
-            stock = int(normalized)
+        try:
+            if any(c in normalized for c in "."):
+                stock = int(float(normalized))
+            else:
+                stock = int(normalized)
+        except ValueError:
+            raise ValueError(f"остаток '{raw.strip()}' не является числом") from None
         if stock < 0:
             raise ValueError("остаток не может быть отрицательным")
         return stock
@@ -170,7 +176,9 @@ class Command(BaseCommand):
                 for item in valid:
                     category = None
                     if item["category"]:
-                        category, _ = Category.objects.get_or_create(name=item["category"])
+                        category, _ = Category.objects.get_or_create(
+                            name=item["category"]
+                        )
                     _, was_created = Product.objects.update_or_create(
                         sku=item["sku"],
                         defaults={
@@ -178,6 +186,7 @@ class Command(BaseCommand):
                             "price": item["price"],
                             "stock": item["stock"],
                             "category": category,
+                            "description": item["description"],
                         },
                     )
                     created += int(was_created)

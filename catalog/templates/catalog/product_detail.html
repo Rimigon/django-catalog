@@ -1,0 +1,33 @@
+{% extends "catalog/base.html" %}
+{% load catalog_extras %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Хлебные крошки">
+<a href="{% url 'catalog:product_list' %}">Каталог</a>{% if product.category %} / <a href="{% url 'catalog:product_list' %}?category={{ product.category.name|urlencode }}">{{ product.category.name }}</a>{% endif %}
+</nav>
+
+<article class="product-detail">
+<div class="product-detail-main">
+<p class="sku sku-lg">{{ product.sku }}</p>
+<h1>{{ product.name }}</h1>
+
+<div class="product-detail-price">
+<span class="price price-lg">{{ product.price|money }}</span>
+{% if product.stock == 0 %}<span class="stock stock-out">нет в наличии</span>{% elif product.stock <= 3 %}<span class="stock stock-low">осталось {{ product.stock }} шт.</span>{% else %}<span class="stock stock-ok">в наличии · {{ product.stock }} шт.</span>{% endif %}
+</div>
+
+{% if product.description %}<p class="product-description">{{ product.description }}</p>{% endif %}
+
+<dl class="product-facts">
+<div><dt>Артикул</dt><dd class="mono">{{ product.sku }}</dd></div>
+<div><dt>Категория</dt><dd>{% if product.category %}{{ product.category.name }}{% else %}—{% endif %}</dd></div>
+<div><dt>Цена в CSV-формате</dt><dd class="mono">{{ product.price|money }}</dd></div>
+<div><dt>Остаток</dt><dd>{{ product.stock }} шт.</dd></div>
+</dl>
+
+<a class="btn" href="{% url 'catalog:product_list' %}">← Вернуться в каталог</a>
+</div>
+</article>
+{% endblock %}

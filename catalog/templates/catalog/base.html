@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Складской каталог{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+<div class="container header-inner">
+<a class="brand" href="{% url 'catalog:product_list' %}"><span class="brand-mark">СК</span><span class="brand-text">Складской каталог</span></a>
+<nav class="header-nav">
+<a href="{% url 'catalog:product_list' %}">Каталог</a>
+<a href="{% url 'admin:index' %}">Админка</a>
+</nav>
+</div>
+</header>
+<main class="container main">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+<div class="container">Демо-проект «каталог + импорт CSV» · Django 5 · SQLite/PostgreSQL · <a href="https://github.com/Rimigon">GitHub</a></div>
+</footer>
+</body>
+</html>

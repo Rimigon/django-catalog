@@ -53,7 +53,7 @@ python manage.py import_products --file data/sample_products_broken.csv --verbos
 
 Пример вывода (файл с ошибками):
 
-```
+```text
 WARNING Строка 3 пропущена: пустой sku
 WARNING Строка 4 пропущена: цена 'abc' не является числом
 WARNING Строка 5 пропущена: дубликат sku 'A1' внутри файла
@@ -84,9 +84,16 @@ python manage.py test
 повторного запуска, пропуск битых строк, dry-run без записи в БД, отсутствие
 обязательной колонки, пустой файл, импорт приложенного примера.
 
+Статическая проверка типов (опционально):
+
+```bash
+pip install -r requirements-dev.txt
+pyright
+```
+
 ## Структура
 
-```
+```text
 django-catalog/
 ├── config/          # настройки, urls, wsgi/asgi
 ├── catalog/
